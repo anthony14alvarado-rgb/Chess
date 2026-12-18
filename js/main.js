@@ -29,6 +29,13 @@ function createInitialState() {
   };
 }
 
+function cancelDrag() {
+  if (!dragSession) return;
+  if (dragSession.sqEl) dragSession.sqEl.classList.remove("dragging-source");
+  if (dragSession.ghost) dragSession.ghost.remove();
+  dragSession = null;
+}
+
 function resetGame() {
   cancelDrag();
   gameState = createInitialState();
@@ -103,22 +110,18 @@ function squareFromPoint(clientX, clientY) {
   return { r, c };
 }
 
-function cancelDrag() {
-  if (!dragSession) return;
-  dragSession.ghost.remove();
-  dragSession = null;
-  render();
-}
-
 function updateGhostPosition(clientX, clientY) {
   if (!dragSession) return;
   dragSession.ghost.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%) scale(1.16)`;
 }
 
-function handlePointerDown(e, r, c) {
+function handlePointerDown(e, r, c, sqEl) {
   if (e.button !== 0 || pendingPromo) return;
   const piece = gameState.board[r][c];
   if (!piece || colorOf(piece) !== gameState.turn) return;
+
+  e.preventDefault();
+  cancelDrag();
 
   selected = { r, c };
   legalForSelected = getLegalMoves(gameState, r, c);
@@ -128,14 +131,17 @@ function handlePointerDown(e, r, c) {
   const ghost = document.createElement("div");
   ghost.className = "drag-ghost";
   ghost.innerHTML = makePieceSVG(piece);
-  ghost.style.width = `${sqSize * 0.88}px`;
-  ghost.style.height = `${sqSize * 0.88}px`;
+  ghost.style.width = `${sqSize * 0.9}px`;
+  ghost.style.height = `${sqSize * 0.9}px`;
   document.body.appendChild(ghost);
+
+  sqEl.classList.add("dragging-source");
 
   dragSession = {
     pointerId: e.pointerId,
     fromR: r,
     fromC: c,
+    sqEl,
     startX: e.clientX,
     startY: e.clientY,
     moved: false,
@@ -143,7 +149,6 @@ function handlePointerDown(e, r, c) {
   };
 
   updateGhostPosition(e.clientX, e.clientY);
-  render();
 }
 
 window.addEventListener("pointermove", (e) => {
@@ -156,8 +161,7 @@ window.addEventListener("pointermove", (e) => {
 window.addEventListener("pointerup", (e) => {
   if (!dragSession || e.pointerId !== dragSession.pointerId) return;
   const session = dragSession;
-  session.ghost.remove();
-  dragSession = null;
+  cancelDrag();
 
   if (!session.moved) {
     render();
@@ -181,7 +185,10 @@ window.addEventListener("pointerup", (e) => {
   render();
 });
 
-window.addEventListener("pointercancel", cancelDrag);
+window.addEventListener("pointercancel", () => {
+  cancelDrag();
+  render();
+});
 
 function handleSquareClick(r, c) {
   if (suppressNextClick) {
@@ -227,9 +234,6 @@ function render() {
       sq.className = `square ${(r + c) % 2 === 0 ? "light" : "dark"}`;
 
       if (selected && selected.r === r && selected.c === c) sq.classList.add("selected");
-      if (dragSession && dragSession.moved && dragSession.fromR === r && dragSession.fromC === c) {
-        sq.classList.add("dragging-source");
-      }
       const legalMatch = legalForSelected.find((m) => m.r === r && m.c === c);
       if (legalMatch) {
         sq.classList.add("legal");
@@ -244,7 +248,7 @@ function render() {
 
       const p = gameState.board[r][c];
       if (p) sq.innerHTML = makePieceSVG(p);
-      sq.addEventListener("pointerdown", (e) => handlePointerDown(e, r, c));
+      sq.addEventListener("pointerdown", (e) => handlePointerDown(e, r, c, sq));
       sq.addEventListener("click", () => handleSquareClick(r, c));
       boardEl.appendChild(sq);
     }
