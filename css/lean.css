@@ -1,5 +1,10 @@
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .sidebar {
     width: min(82vw, 560px);
+  }
+
+  .ranks {
+    left: -12px;
+    font-size: 0.65rem;
   }
 }
