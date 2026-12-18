@@ -39,10 +39,10 @@ function makePieceSVG(piece) {
   const isWhite = piece === piece.toUpperCase();
   const type = piece.toUpperCase();
   const id = `pg_${++_pieceGradSeq}`;
-  const c1 = isWhite ? "#ffffff" : "#4a5568";
-  const c2 = isWhite ? "#eceff4" : "#252b36";
-  const c3 = isWhite ? "#c4cdd9" : "#0f1318";
-  const stroke = isWhite ? "#1c222b" : "#dce3ee";
+  const c1 = isWhite ? "#ffffff" : "#4b5565";
+  const c2 = isWhite ? "#eceff4" : "#252c36";
+  const c3 = isWhite ? "#c4cdd9" : "#0e1217";
+  const stroke = isWhite ? "#1c222b" : "#dfe6f0";
 
   return `
     <svg viewBox="0 0 45 45" aria-hidden="true">
@@ -53,7 +53,7 @@ function makePieceSVG(piece) {
           <stop offset="100%" stop-color="${c3}"/>
         </linearGradient>
       </defs>
-      <ellipse cx="22.5" cy="41.5" rx="12.5" ry="2.2" fill="rgba(0,0,0,0.32)"/>
+      <ellipse cx="22.5" cy="41.6" rx="12.5" ry="2.2" fill="rgba(0,0,0,0.34)"/>
       <g fill="url(#${id})" stroke="${stroke}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
         ${PIECE_PATHS[type]}
       </g>
