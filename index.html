@@ -10,51 +10,68 @@
   <link rel="stylesheet" href="css/shading.css" />
 </head>
 <body>
-  <main class="app">
-    <section class="board-frame">
-      <div class="board-wrap">
-        <div id="ranks" class="coords ranks" aria-hidden="true"></div>
-        <div id="board" class="board" aria-label="Chess board"></div>
-        <div id="files" class="coords files" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div>
-          <h1>Chess</h1>
-          <p id="status" class="status">White to move</p>
+  <div class="stage">
+    <main class="app drift-container">
+      <section class="board-frame">
+        <div class="board-wrap">
+          <div id="ranks" class="coords ranks" aria-hidden="true"></div>
+          <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+          <div id="files" class="coords files" aria-hidden="true"></div>
         </div>
-        <button id="reset-btn" class="btn" type="button">Reset</button>
-      </div>
+      </section>
 
-      <div class="controls-row">
-        <button id="undo-btn" class="btn btn-secondary" type="button">Undo</button>
-        <button id="flip-btn" class="btn btn-secondary" type="button">Flip</button>
-        <button id="sound-btn" class="btn btn-secondary" type="button">Sound: On</button>
-      </div>
+      <aside class="sidebar drift-container">
+        <div class="sidebar-header">
+          <div>
+            <h1>Chess</h1>
+            <p id="status" class="status" role="status" aria-live="polite">White to move</p>
+          </div>
+          <button id="reset-btn" class="btn" type="button">Reset</button>
+        </div>
 
-      <div class="captured-row">
-        <span class="captured-label">Captured by White <span id="adv-w" class="adv"></span></span>
-        <div id="captured-w" class="captured-list"></div>
-      </div>
-      <div class="captured-row">
-        <span class="captured-label">Captured by Black <span id="adv-b" class="adv"></span></span>
-        <div id="captured-b" class="captured-list"></div>
-      </div>
+        <div class="mode-row">
+          <label class="field">
+            <span>Mode</span>
+            <select id="mode-select">
+              <option value="pvp">2-Player</option>
+              <option value="ai">vs Computer</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>AI Level</span>
+            <select id="diff-select">
+              <option value="1">Casual (Depth 1)</option>
+              <option value="2" selected>Club (Depth 2)</option>
+              <option value="3">Tactical (Depth 3)</option>
+            </select>
+          </label>
+        </div>
 
-      <div class="history-wrap">
-        <div class="history-head"><span>#</span><span>White</span><span>Black</span></div>
-        <div id="history" class="history-body"></div>
-      </div>
-    </aside>
-  </main>
+        <div class="controls-row">
+          <button id="undo-btn" class="btn btn-secondary" type="button">Undo</button>
+          <button id="flip-btn" class="btn btn-secondary" type="button">Flip</button>
+          <button id="sound-btn" class="btn btn-secondary" type="button">Sound: On</button>
+        </div>
 
-  <div id="promo-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <p>Promote pawn to</p>
-      <div id="promo-choices" class="promo-choices"></div>
-    </div>
+        <div class="captured-row">
+          <span class="captured-label">Captured by White <span id="adv-w" class="adv"></span></span>
+          <div id="captured-w" class="captured-list"></div>
+        </div>
+        <div class="captured-row">
+          <span class="captured-label">Captured by Black <span id="adv-b" class="adv"></span></span>
+          <div id="captured-b" class="captured-list"></div>
+        </div>
+
+        <div class="history-wrap">
+          <div class="history-head"><span>#</span><span>White</span><span>Black</span></div>
+          <div id="history" class="history-body"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="promo-menu" class="promo-menu hidden" role="dialog" aria-label="Promote pawn">
+    <div id="promo-choices" class="promo-choices"></div>
   </div>
 
   <script src="js/pieces.js"></script>
