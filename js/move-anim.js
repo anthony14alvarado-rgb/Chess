@@ -17,8 +17,8 @@ function animatePieceMove(boardEl, from, to, pieceSVG, flipped, onDone) {
   const flyer = document.createElement("div");
   flyer.className = "drag-ghost";
   flyer.innerHTML = pieceSVG;
-  flyer.style.width = `${sqSize * 0.86}px`;
-  flyer.style.height = `${sqSize * 0.86}px`;
+  flyer.style.width = `${sqSize * 0.88}px`;
+  flyer.style.height = `${sqSize * 0.88}px`;
   flyer.style.transform = `translate3d(${start.x}px, ${start.y}px, 0) translate(-50%, -50%) scale(1.1)`;
   document.body.appendChild(flyer);
 
