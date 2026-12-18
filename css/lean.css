@@ -1,1 +1,5 @@
-
+@media (max-width: 860px) {
+  .sidebar {
+    width: min(82vw, 560px);
+  }
+}
