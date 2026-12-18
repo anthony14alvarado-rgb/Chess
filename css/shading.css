@@ -5,3 +5,7 @@
 .square.in-check {
   box-shadow: inset 0 0 0 999px rgba(220, 38, 38, 0.48);
 }
+
+.square.undefended-danger {
+  box-shadow: inset 0 0 0 2px rgba(255, 92, 92, 0.85);
+}
