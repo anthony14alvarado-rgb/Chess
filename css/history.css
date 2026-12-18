@@ -1,12 +1,13 @@
 .sidebar {
-  width: 290px;
+  width: 300px;
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
 }
 
 .sidebar-header {
@@ -27,6 +28,12 @@
   font-size: 0.92rem;
 }
 
+.controls-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
 .captured-row {
   display: flex;
   flex-direction: column;
@@ -34,23 +41,29 @@
 }
 
 .captured-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
+.adv {
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 4px;
+}
+
 .captured-list {
-  min-height: 28px;
+  min-height: 26px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
 }
 
 .captured-list svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .history-wrap {
@@ -69,13 +82,13 @@
 }
 
 .history-head {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--muted);
   font-weight: 600;
 }
 
 .history-body {
-  max-height: 260px;
+  max-height: 280px;
   overflow-y: auto;
 }
 
@@ -84,24 +97,29 @@
 }
 
 .btn {
-  border: 1px solid var(--panel-border);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: var(--accent);
-  color: #0e1410;
-  font-weight: 600;
-  padding: 8px 12px;
+  color: #0d1510;
+  font-weight: 700;
+  padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn:hover {
+  filter: brightness(1.06);
 }
 
 .btn-secondary {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text);
 }
 
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.68);
   display: grid;
   place-items: center;
   z-index: 10000;
@@ -126,10 +144,10 @@
 }
 
 .promo-choices button {
-  width: 60px;
-  height: 60px;
+  width: 62px;
+  height: 62px;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  background: #252c37;
+  background: #252d3a;
   cursor: pointer;
 }
