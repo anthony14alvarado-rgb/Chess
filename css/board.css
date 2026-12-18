@@ -1,3 +1,98 @@
+:root {
+  --bg: #12151a;
+  --panel: #1b2028;
+  --panel-border: #2c3542;
+  --text: #eef2f7;
+  --muted: #9aa7b8;
+  --light-sq: #ebecd0;
+  --dark-sq: #779556;
+  --accent: #5fa86b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.app {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.board-frame {
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+}
+
+.board {
+  width: min(82vw, 560px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.square.light {
+  background: var(--light-sq);
+}
+
+.square.dark {
+  background: var(--dark-sq);
+}
+
+.square svg {
+  width: 82%;
+  height: 82%;
+  display: block;
+  pointer-events: none;
+}
+
+.square.selected {
+  outline: 3px solid #f5d142;
+  outline-offset: -3px;
+}
+
+.square.legal::after {
+  content: "";
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(20, 24, 28, 0.35);
+}
+
+.square.legal.capture::after {
+  width: 84%;
+  height: 84%;
+  background: transparent;
+  border: 5px solid rgba(20, 24, 28, 0.42);
+}
+
 .drag-ghost {
   position: fixed;
   top: 0;
