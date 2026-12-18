@@ -9,7 +9,8 @@ const START_BOARD = [
   ["R", "N", "B", "Q", "K", "B", "N", "R"],
 ];
 
-const PIECE_VALUES = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+const CAPTURE_VALUES = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 
 function colorOf(p) {
   if (!p) return null;
@@ -100,6 +101,14 @@ function isSquareAttacked(board, r, c, byColor) {
   }
 
   return false;
+}
+
+function isSquareDefended(board, r, c, byColor) {
+  const saved = board[r][c];
+  board[r][c] = byColor === "w" ? "P" : "p";
+  const defended = isSquareAttacked(board, r, c, byColor);
+  board[r][c] = saved;
+  return defended;
 }
 
 function generatePseudoMoves(state, r, c) {
@@ -264,4 +273,85 @@ function hasAnyLegalMove(state, color) {
     }
   }
   return false;
+}
+
+function evaluateBoard(board) {
+  let score = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (!p) continue;
+      const val = PIECE_VALUES[p.toUpperCase()] || 0;
+      score += colorOf(p) === "w" ? val : -val;
+    }
+  }
+  return score;
+}
+
+function minimax(state, depth, alpha, beta, maximizing) {
+  const color = state.turn;
+  const enemy = color === "w" ? "b" : "w";
+  if (depth === 0) return evaluateBoard(state.board);
+
+  const moves = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (colorOf(state.board[r][c]) === color) {
+        for (const m of getLegalMoves(state, r, c)) {
+          moves.push({ fr: r, fc: c, m });
+        }
+      }
+    }
+  }
+
+  if (!moves.length) {
+    const king = findKing(state.board, color);
+    const inCheck = king && isSquareAttacked(state.board, king.r, king.c, enemy);
+    if (inCheck) return maximizing ? -99999 - depth : 99999 + depth;
+    return 0;
+  }
+
+  if (maximizing) {
+    let best = -Infinity;
+    for (const item of moves) {
+      const next = applyMove(state, item.fr, item.fc, item.m, "Q");
+      const val = minimax(next, depth - 1, alpha, beta, false);
+      if (val > best) best = val;
+      if (val > alpha) alpha = val;
+      if (beta <= alpha) break;
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (const item of moves) {
+      const next = applyMove(state, item.fr, item.fc, item.m, "Q");
+      const val = minimax(next, depth - 1, alpha, beta, true);
+      if (val < best) best = val;
+      if (val < beta) beta = val;
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+}
+
+function chooseBestAIMove(state, depth) {
+  const color = state.turn;
+  const maximizing = color === "w";
+  let bestScore = maximizing ? -Infinity : Infinity;
+  let bestMove = null;
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (colorOf(state.board[r][c]) !== color) continue;
+      for (const m of getLegalMoves(state, r, c)) {
+        const next = applyMove(state, r, c, m, "Q");
+        const score = minimax(next, Math.max(0, depth - 1), -Infinity, Infinity, !maximizing);
+        if (maximizing ? score > bestScore : score < bestScore) {
+          bestScore = score;
+          bestMove = { fr: r, fc: c, m };
+        }
+      }
+    }
+  }
+  return bestMove;
 }
