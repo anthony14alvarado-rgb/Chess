@@ -1,23 +1,17 @@
-// ============================================================================
-// js/lean.js
-// Notation formatting, Web Audio foley, and velocity-driven piece tilt/lean
-// ============================================================================
-
 const LEAN_CONFIG = {
-  maxTiltDeg: 24,          // Max horizontal lean angle in degrees
-  velocityScale: 0.042,    // How strongly px/ms horizontal speed bends the piece
-  smoothing: 0.22,         // Velocity low-pass filter (0..1)
-  springStiffness: 0.24,   // Return-to-upright spring pull
-  springDamping: 0.76,     // Oscillation damping
-  liftScaleBase: 1.14,     // Scale while held
-  liftScaleSpeedBoost: 0.08,
-  squashMax: 0.08,         // Subtle squash/stretch on fast lateral whips
-  glidePeakTilt: 16,       // Bank angle during automated move animations
+  maxTiltDeg: 26,
+  velocityScale: 0.048,
+  smoothing: 0.24,
+  springStiffness: 0.26,
+  springDamping: 0.74,
+  liftScaleBase: 1.14,
+  liftScaleSpeedBoost: 0.1,
+  squashMax: 0.09,
+  glidePeakTilt: 18,
+  followLerp: 0.68,
+  velocityDecay: 0.84,
 };
 
-// ----------------------------------------------------------------------------
-// Algebraic move notation
-// ----------------------------------------------------------------------------
 function formatMoveNotation(board, fr, fc, m, promoPiece) {
   const p = board[fr][fc];
   const files = "abcdefgh";
@@ -31,9 +25,6 @@ function formatMoveNotation(board, fr, fc, m, promoPiece) {
   return `${prefix}${disambig}${cap}${toSq}${promo}`;
 }
 
-// ----------------------------------------------------------------------------
-// Web Audio synthesized chess sounds
-// ----------------------------------------------------------------------------
 let _leanAudioCtx = null;
 
 function playChessSound(type, enabled = true) {
@@ -78,14 +69,9 @@ function playChessSound(type, enabled = true) {
     gain.connect(_leanAudioCtx.destination);
     osc.start(now);
     osc.stop(now + 0.17);
-  } catch (_) {
-    // Ignore autoplay or audio hardware restrictions
-  }
+  } catch (_) {}
 }
 
-// ----------------------------------------------------------------------------
-// Real-time drag lean controller (rAF spring + velocity tracker)
-// ----------------------------------------------------------------------------
 function createDragLeanController(ghostEl, initialX, initialY) {
   let targetX = initialX;
   let targetY = initialY;
@@ -101,20 +87,16 @@ function createDragLeanController(ghostEl, initialX, initialY) {
   let rafId = null;
   let destroyed = false;
 
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, val));
-  }
+  const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
   function pushPointer(clientX, clientY) {
     if (destroyed) return;
     const now = performance.now();
     const dt = Math.max(1, now - lastPointerTime);
-    const instantVx = (clientX - lastPointerX) / dt; // px per ms
-
+    const instantVx = (clientX - lastPointerX) / dt;
     smoothedVx = smoothedVx + (instantVx - smoothedVx) * LEAN_CONFIG.smoothing;
     targetX = clientX;
     targetY = clientY;
-
     lastPointerX = clientX;
     lastPointerTime = now;
   }
@@ -122,12 +104,9 @@ function createDragLeanController(ghostEl, initialX, initialY) {
   function step() {
     if (destroyed) return;
 
-    // Follow pointer smoothly so fast drags don't jitter
-    renderX += (targetX - renderX) * 0.65;
-    renderY += (targetY - renderY) * 0.65;
-
-    // Decay horizontal velocity when pointer stops moving
-    smoothedVx *= 0.84;
+    renderX += (targetX - renderX) * LEAN_CONFIG.followLerp;
+    renderY += (targetY - renderY) * LEAN_CONFIG.followLerp;
+    smoothedVx *= LEAN_CONFIG.velocityDecay;
 
     const desiredAngle = clamp(
       smoothedVx * 1000 * LEAN_CONFIG.velocityScale,
@@ -135,7 +114,6 @@ function createDragLeanController(ghostEl, initialX, initialY) {
       LEAN_CONFIG.maxTiltDeg
     );
 
-    // Damped spring toward desired lean angle
     const force = (desiredAngle - angle) * LEAN_CONFIG.springStiffness;
     angularVel = (angularVel + force) * LEAN_CONFIG.springDamping;
     angle += angularVel;
@@ -163,22 +141,15 @@ function createDragLeanController(ghostEl, initialX, initialY) {
   }
 
   rafId = requestAnimationFrame(step);
-
-  return {
-    pushPointer,
-    destroy,
-  };
+  return { pushPointer, destroy };
 }
 
-// ----------------------------------------------------------------------------
-// Animated move banking helper (used by js/move-anim.js)
-// ----------------------------------------------------------------------------
 function buildGlideKeyframes(start, end) {
   const dx = end.x - start.x;
   const dir = dx === 0 ? 0 : Math.sign(dx);
   const magnitude = Math.min(1, Math.abs(dx) / 220);
   const bankDeg = dir * LEAN_CONFIG.glidePeakTilt * Math.max(0.25, magnitude);
-  const settleDeg = -bankDeg * 0.22;
+  const settleDeg = -bankDeg * 0.24;
 
   return [
     {
