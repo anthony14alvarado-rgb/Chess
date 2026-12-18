@@ -12,7 +12,11 @@
 <body>
   <main class="app">
     <section class="board-frame">
-      <div id="board" class="board" aria-label="Chess board"></div>
+      <div class="board-wrap">
+        <div id="ranks" class="coords ranks" aria-hidden="true"></div>
+        <div id="board" class="board" aria-label="Chess board"></div>
+        <div id="files" class="coords files" aria-hidden="true"></div>
+      </div>
     </section>
 
     <aside class="sidebar">
@@ -24,12 +28,18 @@
         <button id="reset-btn" class="btn" type="button">Reset</button>
       </div>
 
+      <div class="controls-row">
+        <button id="undo-btn" class="btn btn-secondary" type="button">Undo</button>
+        <button id="flip-btn" class="btn btn-secondary" type="button">Flip</button>
+        <button id="sound-btn" class="btn btn-secondary" type="button">Sound: On</button>
+      </div>
+
       <div class="captured-row">
-        <span class="captured-label">White captured</span>
+        <span class="captured-label">Captured by White <span id="adv-w" class="adv"></span></span>
         <div id="captured-w" class="captured-list"></div>
       </div>
       <div class="captured-row">
-        <span class="captured-label">Black captured</span>
+        <span class="captured-label">Captured by Black <span id="adv-b" class="adv"></span></span>
         <div id="captured-b" class="captured-list"></div>
       </div>
 
@@ -37,14 +47,12 @@
         <div class="history-head"><span>#</span><span>White</span><span>Black</span></div>
         <div id="history" class="history-body"></div>
       </div>
-
-      <button id="flip-btn" class="btn btn-secondary" type="button">Flip Board</button>
     </aside>
   </main>
 
   <div id="promo-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <p>Promote to</p>
+      <p>Promote pawn to</p>
       <div id="promo-choices" class="promo-choices"></div>
     </div>
   </div>
