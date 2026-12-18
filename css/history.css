@@ -1,20 +1,20 @@
 .sidebar {
-  width: 300px;
+  width: 310px;
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+  gap: 12px;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
 }
 
 .sidebar-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
 .sidebar-header h1 {
@@ -25,7 +25,30 @@
 .status {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.field select {
+  background: #10151c;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.84rem;
 }
 
 .controls-row {
@@ -41,7 +64,7 @@
 }
 
 .captured-label {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -88,7 +111,7 @@
 }
 
 .history-body {
-  max-height: 280px;
+  max-height: 270px;
   overflow-y: auto;
 }
 
@@ -104,7 +127,7 @@
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .btn:hover {
@@ -114,40 +137,4 @@
 .btn-secondary {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.68);
-  display: grid;
-  place-items: center;
-  z-index: 10000;
-}
-
-.modal.hidden {
-  display: none;
-}
-
-.modal-card {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  padding: 18px;
-  text-align: center;
-}
-
-.promo-choices {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.promo-choices button {
-  width: 62px;
-  height: 62px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: #252d3a;
-  cursor: pointer;
 }
