@@ -1,20 +1,28 @@
 const boardEl = document.getElementById("board");
+const ranksEl = document.getElementById("ranks");
+const filesEl = document.getElementById("files");
 const statusEl = document.getElementById("status");
 const historyEl = document.getElementById("history");
 const capWEl = document.getElementById("captured-w");
 const capBEl = document.getElementById("captured-b");
+const advWEl = document.getElementById("adv-w");
+const advBEl = document.getElementById("adv-b");
 const resetBtn = document.getElementById("reset-btn");
+const undoBtn = document.getElementById("undo-btn");
 const flipBtn = document.getElementById("flip-btn");
+const soundBtn = document.getElementById("sound-btn");
 const promoModal = document.getElementById("promo-modal");
 const promoChoices = document.getElementById("promo-choices");
 
 let gameState;
+let snapshots = [];
 let selected = null;
 let legalForSelected = [];
 let lastMove = null;
 let moves = [];
 let captured = { w: [], b: [] };
 let flipped = false;
+let soundOn = true;
 let pendingPromo = null;
 
 let dragSession = null;
@@ -39,6 +47,7 @@ function cancelDrag() {
 function resetGame() {
   cancelDrag();
   gameState = createInitialState();
+  snapshots = [];
   selected = null;
   legalForSelected = [];
   lastMove = null;
@@ -49,10 +58,30 @@ function resetGame() {
   render();
 }
 
+function undoMove() {
+  if (!snapshots.length || pendingPromo) return;
+  cancelDrag();
+  const prev = snapshots.pop();
+  gameState = prev.state;
+  moves = prev.moves;
+  captured = prev.captured;
+  lastMove = prev.lastMove;
+  selected = null;
+  legalForSelected = [];
+  render();
+}
+
 function commitMove(fr, fc, m, promoPiece = "Q", skipFlyAnim = false) {
   const p = gameState.board[fr][fc];
   const color = colorOf(p);
   const note = formatMoveNotation(gameState.board, fr, fc, m, promoPiece);
+
+  snapshots.push({
+    state: cloneState(gameState),
+    moves: [...moves],
+    captured: { w: [...captured.w], b: [...captured.b] },
+    lastMove: lastMove ? { ...lastMove } : null,
+  });
 
   if (m.capture) {
     captured[color].push(m.capture);
@@ -63,14 +92,29 @@ function commitMove(fr, fc, m, promoPiece = "Q", skipFlyAnim = false) {
   selected = null;
   legalForSelected = [];
 
-  const pieceSVG = makePieceSVG(
-    m.promo ? (color === "w" ? promoPiece.toUpperCase() : promoPiece.toLowerCase()) : p
-  );
+  const placedPiece = m.promo ? (color === "w" ? promoPiece.toUpperCase() : promoPiece.toLowerCase()) : p;
+  const pieceSVG = makePieceSVG(placedPiece);
   moves.push(note);
   render();
+
   if (!skipFlyAnim) {
     animatePieceMove(boardEl, { r: fr, c: fc }, { r: m.r, c: m.c }, pieceSVG, flipped);
   }
+
+  if (m.castle) {
+    const row = color === "w" ? 7 : 0;
+    const rookFrom = m.castle === "K" ? { r: row, c: 7 } : { r: row, c: 0 };
+    const rookTo = m.castle === "K" ? { r: row, c: 5 } : { r: row, c: 3 };
+    const rookSVG = makePieceSVG(color === "w" ? "R" : "r");
+    animatePieceMove(boardEl, rookFrom, rookTo, rookSVG, flipped);
+  }
+
+  const kingPos = findKing(gameState.board, gameState.turn);
+  const inCheck = kingPos && isSquareAttacked(gameState.board, kingPos.r, kingPos.c, color);
+  if (inCheck) playChessSound("check", soundOn);
+  else if (m.capture) playChessSound("capture", soundOn);
+  else if (m.castle) playChessSound("castle", soundOn);
+  else playChessSound("move", soundOn);
 }
 
 function openPromoModal(fr, fc, m) {
@@ -105,9 +149,10 @@ function squareFromPoint(clientX, clientY) {
   const sqSize = rect.width / 8;
   const vc = Math.floor((clientX - rect.left) / sqSize);
   const vr = Math.floor((clientY - rect.top) / sqSize);
-  const r = flipped ? 7 - vr : vr;
-  const c = flipped ? 7 - vc : vc;
-  return { r, c };
+  return {
+    r: flipped ? 7 - vr : vr,
+    c: flipped ? 7 - vc : vc,
+  };
 }
 
 function updateGhostPosition(clientX, clientY) {
@@ -131,8 +176,8 @@ function handlePointerDown(e, r, c, sqEl) {
   const ghost = document.createElement("div");
   ghost.className = "drag-ghost";
   ghost.innerHTML = makePieceSVG(piece);
-  ghost.style.width = `${sqSize * 0.9}px`;
-  ghost.style.height = `${sqSize * 0.9}px`;
+  ghost.style.width = `${sqSize * 0.92}px`;
+  ghost.style.height = `${sqSize * 0.92}px`;
   document.body.appendChild(ghost);
 
   sqEl.classList.add("dragging-source");
@@ -154,7 +199,7 @@ function handlePointerDown(e, r, c, sqEl) {
 window.addEventListener("pointermove", (e) => {
   if (!dragSession || e.pointerId !== dragSession.pointerId) return;
   const dist = Math.hypot(e.clientX - dragSession.startX, e.clientY - dragSession.startY);
-  if (dist > 5) dragSession.moved = true;
+  if (dist > 4) dragSession.moved = true;
   updateGhostPosition(e.clientX, e.clientY);
 });
 
@@ -220,8 +265,23 @@ function handleSquareClick(r, c) {
   render();
 }
 
+function renderCoords() {
+  const rankLabels = ["8", "7", "6", "5", "4", "3", "2", "1"];
+  const fileLabels = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const rOrder = flipped ? [...rankLabels].reverse() : rankLabels;
+  const fOrder = flipped ? [...fileLabels].reverse() : fileLabels;
+  ranksEl.innerHTML = rOrder.map((n) => `<span>${n}</span>`).join("");
+  filesEl.innerHTML = fOrder.map((ch) => `<span>${ch}</span>`).join("");
+}
+
+function sumMaterial(list) {
+  return list.reduce((acc, p) => acc + (PIECE_VALUES[p.toUpperCase()] || 0), 0);
+}
+
 function render() {
+  renderCoords();
   boardEl.innerHTML = "";
+
   const kingPos = findKing(gameState.board, gameState.turn);
   const enemy = gameState.turn === "w" ? "b" : "w";
   const inCheck = kingPos && isSquareAttacked(gameState.board, kingPos.r, kingPos.c, enemy);
@@ -263,6 +323,11 @@ function render() {
     statusEl.textContent = `${gameState.turn === "w" ? "White" : "Black"} to move${inCheck ? " (Check)" : ""}`;
   }
 
+  const wMat = sumMaterial(captured.w);
+  const bMat = sumMaterial(captured.b);
+  advWEl.textContent = wMat > bMat ? `+${wMat - bMat}` : "";
+  advBEl.textContent = bMat > wMat ? `+${bMat - wMat}` : "";
+
   capWEl.innerHTML = captured.w.map(makePieceSVG).join("");
   capBEl.innerHTML = captured.b.map(makePieceSVG).join("");
 
@@ -277,9 +342,14 @@ function render() {
 }
 
 resetBtn.addEventListener("click", resetGame);
+undoBtn.addEventListener("click", undoMove);
 flipBtn.addEventListener("click", () => {
   flipped = !flipped;
   render();
+});
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
 });
 
 resetGame();
