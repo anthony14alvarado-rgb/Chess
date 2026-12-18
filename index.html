@@ -3,31 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Realistic Chess Cutscenes</title>
+  <title>Chess</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <div class="board-wrap">
-      <div id="board" class="board" aria-label="Chess board"></div>
+  <main class="layout">
+    <div class="frame">
+      <div id="board" class="board"></div>
     </div>
-
-    <aside class="panel">
-      <h1>Chess History</h1>
-      <p id="status">White to move</p>
-      <button id="reset-btn" type="button">Reset Board</button>
-      <ol id="history" class="history"></ol>
+    <aside class="sidebar">
+      <div class="top">
+        <span id="status">White to move</span>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <ol id="history"></ol>
     </aside>
   </main>
-
-  <div id="cutscene" class="cutscene hidden" aria-hidden="true">
-    <div class="cutscene-box">
-      <p id="cutscene-label">CUTSCENE</p>
-      <video id="cutscene-video" playsinline></video>
-    </div>
-  </div>
-
-  <script src="pieces.js"></script>
-  <script src="script.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
